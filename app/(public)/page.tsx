@@ -23,12 +23,13 @@ export default function HomePage() {
         </CardHeader>
         <CardContent>
           <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
-            <li>Next.js 15 · TypeScript · Tailwind CSS · shadcn/ui</li>
-            <li>Prisma ORM · PostgreSQL · NextAuth</li>
-            <li>Docker · GitHub Actions · External API adapters (stub)</li>
+            <li>Next.js 15 ?- TypeScript ?- Tailwind CSS ?- shadcn/ui</li>
+            <li>Prisma ORM ?- PostgreSQL ?- NextAuth</li>
+            <li>Docker ?- GitHub Actions ?- External API adapters (stub)</li>
           </ul>
         </CardContent>
       </Card>
     </main>
   );
 }
+

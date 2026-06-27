@@ -13,7 +13,7 @@ export const authConfig = {
     authorized({ auth, request }) {
       const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
       if (isAdminRoute) {
-        return !!auth?.user;
+        return auth?.user?.role === "ADMIN";
       }
       return true;
     },

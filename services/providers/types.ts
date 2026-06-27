@@ -7,14 +7,15 @@ export interface ExternalApiConfig {
   baseUrl?: string;
 }
 
-export interface DataProvider {
-  readonly name: ExternalApiProvider;
-  healthCheck(): Promise<boolean>;
-}
-
 export interface SyncResult {
   provider: ExternalApiProvider;
   recordsSynced: number;
   success: boolean;
   error?: string;
+}
+
+export interface DataProvider {
+  readonly name: ExternalApiProvider;
+  healthCheck(): Promise<boolean>;
+  sync(): Promise<SyncResult>;
 }

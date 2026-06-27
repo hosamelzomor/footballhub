@@ -9,13 +9,5 @@ export async function runExternalSync() {
     throw new Error(`External provider "${provider.name}" failed health check.`);
   }
 
-  if ("sync" in provider && typeof provider.sync === "function") {
-    return provider.sync();
-  }
-
-  return {
-    provider: provider.name,
-    recordsSynced: 0,
-    success: true,
-  };
+  return provider.sync();
 }
