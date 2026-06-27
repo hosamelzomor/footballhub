@@ -3,31 +3,51 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  const tournament = await prisma.tournament.upsert({
-    where: { slug: "world-cup-2026" },
+  const competition = await prisma.competition.upsert({
+    where: {
+      slug: "fifa-world-cup",
+    },
     update: {},
     create: {
-      slug: "world-cup-2026",
-      name: "FIFA World Cup 2026",
-      year: 2026,
-      description: "United States, Canada, and Mexico",
-      isActive: true,
-      formatConfig: {
-        teams: 48,
-        groups: 12,
-        knockoutSize: 32,
-      },
+      name: "FIFA World Cup",
+      slug: "fifa-world-cup",
+      type: "CUP",
     },
   });
-
-  console.log(`Seeded tournament: ${tournament.name} (${tournament.slug})`);
+  await prisma.team.createMany({
+    data: [
+      {
+        name: "Argentina",
+        shortName: "ARG",
+        slug: "argentina",
+        country: "Argentina",
+      },
+      {
+        name: "Brazil",
+        shortName: "BRA",
+        slug: "brazil",
+        country: "Brazil",
+      },
+      {
+        name: "Germany",
+        shortName: "GER",
+        slug: "germany",
+        country: "Germany",
+      },
+      {
+        name: "Egypt",
+        shortName: "EGY",
+        slug: "egypt",
+        country: "Egypt",
+      },
+    ],
+    skipDuplicates: true,
+  });
+  console.log("Competition created:", competition.name);
 }
 
 main()
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  })
+  .catch(console.error)
   .finally(async () => {
     await prisma.$disconnect();
   });
