@@ -134,6 +134,8 @@ model Season {
 
   isCurrent       Boolean        @default(false)
 
+stages Stage[]
+
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @default(now()) @updatedAt
 
@@ -191,4 +193,139 @@ model Player {
   @@index([teamId])
   @@index([position])
   @@map("players")
+}
+model Venue {
+  id          String    @id @default(cuid())
+
+  name        String
+  city        String?
+  country     String?
+  capacity    Int?
+
+  matches     Match[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([country])
+  @@map("venues")
+}
+
+model Stage {
+  id            String      @id @default(cuid())
+
+  seasonId      String
+  season        Season      @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  name          String
+  type          StageType
+
+  sortOrder     Int         @default(0)
+
+  groups        Group[]
+  matches       Match[]
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([seasonId])
+  @@map("stages")
+}
+
+model Group {
+  id            String      @id @default(cuid())
+
+  stageId       String
+  stage         Stage       @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  name          String
+
+  matches       Match[]
+
+  createdAt     DateTime    @default(now())
+
+  @@index([stageId])
+  @@map("groups")
+}
+model Match {
+  id              String      @id @default(cuid())
+
+  stageId         String
+  stage           Stage       @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  groupId         String?
+  group           Group?      @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  venueId         String?
+  venue           Venue?      @relation(fields: [venueId], references: [id], onDelete: SetNull)
+
+  homeTeamId      String
+  awayTeamId      String
+
+  kickoff         DateTime?
+
+  status          MatchStatus @default(SCHEDULED)
+
+  homeScore       Int?
+  awayScore       Int?
+
+  events          MatchEvent[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([stageId])
+  @@index([groupId])
+  @@index([venueId])
+  @@index([status])
+
+  @@map("matches")
+}
+
+model MatchEvent {
+  id            String    @id @default(cuid())
+
+  matchId       String
+  match         Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  minute        Int
+  eventType     String
+
+  teamId        String?
+  playerId      String?
+
+  description   String?
+
+  createdAt     DateTime  @default(now())
+
+  @@index([matchId])
+
+  @@map("match_events")
+}
+
+model Standing {
+  id              String    @id @default(cuid())
+
+  seasonId        String
+
+  teamId          String
+
+  played          Int       @default(0)
+  won             Int       @default(0)
+  drawn           Int       @default(0)
+  lost            Int       @default(0)
+
+  goalsFor        Int       @default(0)
+  goalsAgainst    Int       @default(0)
+  goalDifference  Int       @default(0)
+
+  points          Int       @default(0)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([seasonId])
+  @@index([teamId])
+
+  @@map("standings")
 }
