@@ -43,6 +43,12 @@ enum StageType {
   THIRD_PLACE
   FINAL
 }
+enum PlayerPosition {
+  GOALKEEPER
+  DEFENDER
+  MIDFIELDER
+  FORWARD
+}
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -55,6 +61,7 @@ model User {
   sessions      Session[]
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
+simulations Simulation[]
 
   @@map("users")
 }
@@ -135,7 +142,9 @@ model Season {
   isCurrent       Boolean        @default(false)
 
 stages Stage[]
+simulations Simulation[]
 
+standings Standing[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @default(now()) @updatedAt
 
@@ -159,13 +168,16 @@ model Team {
 
   players     Player[]
 
+  homeMatches Match[] @relation("HomeTeam")
+  awayMatches Match[] @relation("AwayTeam")
+  standings   Standing[]
+
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @default(now()) @updatedAt
 
   @@index([country])
   @@map("teams")
 }
-
 model Player {
   id            String      @id @default(cuid())
 
@@ -181,7 +193,7 @@ model Player {
 
   shirtNumber   Int?
 
-  position      String
+position      PlayerPosition
 
   dateOfBirth   DateTime?
 
@@ -259,8 +271,11 @@ model Match {
   venueId         String?
   venue           Venue?      @relation(fields: [venueId], references: [id], onDelete: SetNull)
 
-  homeTeamId      String
-  awayTeamId      String
+homeTeamId      String
+homeTeam        Team @relation("HomeTeam", fields: [homeTeamId], references: [id])
+
+awayTeamId      String
+awayTeam        Team @relation("AwayTeam", fields: [awayTeamId], references: [id])
 
   kickoff         DateTime?
 
@@ -307,8 +322,10 @@ model Standing {
   id              String    @id @default(cuid())
 
   seasonId        String
+season          Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
 
-  teamId          String
+teamId          String
+team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   played          Int       @default(0)
   won             Int       @default(0)
@@ -328,4 +345,42 @@ model Standing {
   @@index([teamId])
 
   @@map("standings")
+}
+model Simulation {
+  id          String   @id @default(cuid())
+
+  name        String   @default("New Simulation")
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  seasonId    String
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([seasonId])
+
+  @@map("simulations")
+}
+
+model ExternalSyncRun {
+  id            String   @id @default(cuid())
+
+  provider      String
+  status        String
+
+  startedAt     DateTime @default(now())
+  completedAt   DateTime?
+
+  recordsSynced Int      @default(0)
+
+  error         String?  @db.Text
+  metadata      Json?
+
+  @@index([provider, startedAt])
+
+  @@map("external_sync_runs")
 }
