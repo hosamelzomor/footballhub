@@ -13,7 +13,36 @@ enum UserRole {
   USER
   ADMIN
 }
+enum CompetitionType {
+  LEAGUE
+  CUP
+  HYBRID
+}
 
+enum SeasonStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  POSTPONED
+  CANCELLED
+}
+
+enum StageType {
+  GROUP
+  LEAGUE
+  ROUND_OF_32
+  ROUND_OF_16
+  QUARTER_FINAL
+  SEMI_FINAL
+  THIRD_PLACE
+  FINAL
+}
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -70,18 +99,17 @@ model VerificationToken {
 }
 
 // ─── Tournament domain (schema only — features not implemented yet) ─────────
-
 model Tournament {
   id          String       @id @default(cuid())
   slug        String       @unique
   name        String
-  year        Int
+  year Int
   description String?
   startDate   DateTime?
   endDate     DateTime?
   isActive    Boolean      @default(false)
   formatConfig Json?
-  simulations Simulation[]
+simulations Simulation[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
