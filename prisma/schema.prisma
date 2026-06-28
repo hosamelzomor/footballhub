@@ -245,16 +245,20 @@ model Stage {
 }
 
 model Group {
-  id            String      @id @default(cuid())
+  id          String   @id @default(cuid())
 
-  stageId       String
-  stage         Stage       @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  stageId     String
+  stage       Stage    @relation(fields: [stageId], references: [id], onDelete: Cascade)
 
-  name          String
+  name        String
+  code        String
+  sortOrder   Int      @default(0)
 
-  matches       Match[]
+  matches     Match[]
+  standings   Standing[]
 
-  createdAt     DateTime    @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@index([stageId])
   @@map("groups")
@@ -324,6 +328,9 @@ model Standing {
   seasonId        String
 season          Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
 
+groupId String?
+group   Group? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
 teamId          String
 team            Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
@@ -343,7 +350,7 @@ team            Team @relation(fields: [teamId], references: [id], onDelete: Cas
 
   @@index([seasonId])
   @@index([teamId])
-
+@@index([groupId])
   @@map("standings")
 }
 model Simulation {

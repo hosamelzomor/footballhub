@@ -1,0 +1,123 @@
+Folder PATH listing
+Volume serial number is 000001D2 389C:1F70
+D:\WORLDCUP2026-SIMULATOR\APP
+|   globals.css
+|   layout.tsx
+|   
++---(auth)
+|   \---login
+|           page.tsx
+|           
++---(public)
+|       page.tsx
+|       
++---(simulation)
+|       .gitkeep
+|       
++---admin
+|       page.tsx
+|       
+\---api
+    +---auth
+    |   \---[...nextauth]
+    |           route.ts
+    |           
+    \---v1
+        |   route.ts
+        |   stage
+        |   
+        +---competitions
+        |       route.ts
+        |       
+        +---draw
+        |       route.ts
+        |       
+        +---groups
+        |       route.ts
+        |       
+        +---health
+        |       route.ts
+        |       
+        +---import
+        |       route.ts
+        |       
+        +---me
+        |       route.ts
+        |       
+        +---seasons
+        |       route.ts
+        |       
+        +---stages
+        |       route.ts
+        |       
+        \---teams
+                route.ts
+                
+Folder PATH listing
+Volume serial number is 000001D7 389C:1F70
+D:\WORLDCUP2026-SIMULATOR\PRISMA
+|   schema.prisma
+|   schema_v2.prisma
+|   schema_v2_backup.prisma
+|   seed.ts
+|   
+\---migrations
+    |   migration_lock.toml
+    |   
+    +---20260627141234_init_footballhub_v2
+    |       migration.sql
+    |       
+    \---20260628083750_update_group_and_standing
+            migration.sql
+            
+Folder PATH listing
+Volume serial number is 00000291 389C:1F70
+D:\WORLDCUP2026-SIMULATOR\SERVICES
++---common
+|       constants.ts
+|       errors.ts
+|       types.ts
+|       
++---competition
+|       repository.ts
+|       service.ts
+|       
++---draw
+|       repository.ts
+|       service.ts
+|       types.ts
+|       
++---group
+|       repository.ts
+|       service.ts
+|       
++---import
+|       repository.ts
+|       service.ts
+|       types.ts
+|       
++---match
++---player
++---providers
+|       api-football.adapter.ts
+|       index.ts
+|       sportmonks.adapter.ts
+|       types.ts
+|       
++---season
+|       repository.ts
+|       service.ts
+|       
++---simulation
++---stage
+|       repository.ts
+|       service.ts
+|       
++---standing
++---sync
+|       index.ts
+|       
+\---team
+        repository.ts
+        service.ts
+        
