@@ -171,7 +171,7 @@ model Team {
   homeMatches Match[] @relation("HomeTeam")
   awayMatches Match[] @relation("AwayTeam")
   standings   Standing[]
-
+    groups GroupTeam[]
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @default(now()) @updatedAt
 
@@ -256,7 +256,7 @@ model Group {
 
   matches     Match[]
   standings   Standing[]
-
+    teams GroupTeam[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -390,4 +390,24 @@ model ExternalSyncRun {
   @@index([provider, startedAt])
 
   @@map("external_sync_runs")
+}
+model GroupTeam {
+  id        String   @id @default(cuid())
+
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  pot       Int?
+  position  Int?
+
+  createdAt DateTime @default(now())
+
+  @@unique([groupId, teamId])
+  @@index([groupId])
+  @@index([teamId])
+
+  @@map("group_teams")
 }
