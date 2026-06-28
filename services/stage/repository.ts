@@ -11,4 +11,12 @@ export class StageRepository {
       },
     });
   }
+
+  async findGroupStage() {
+    return prisma.stage.findFirst({
+      where: {
+        type: "GROUP",
+      },
+    });
+  }
 }

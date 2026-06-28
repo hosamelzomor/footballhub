@@ -11,4 +11,15 @@ export class GroupRepository {
       },
     });
   }
+
+  async create(data: {
+    stageId: string;
+    name: string;
+    code: string;
+    sortOrder: number;
+  }) {
+    return prisma.group.create({
+      data,
+    });
+  }
 }

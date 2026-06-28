@@ -1,18 +1,16 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
 import { DrawEngine } from "@/services/engine/draw.engine";
+import { TeamService } from "@/services/team/service";
 
 export async function POST() {
-  const teams = await prisma.team.findMany({
-    orderBy: {
-      name: "asc",
-    },
-  });
+  const teamService = new TeamService();
+
+  const teams = await teamService.getAll();
 
   const engine = new DrawEngine();
 
   return NextResponse.json({
     success: true,
-    groups: engine.generateGroups(teams.map(t => t.id)),
+    groups: engine.generateGroups(teams.map((t) => t.id)),
   });
 }

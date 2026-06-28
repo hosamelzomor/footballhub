@@ -1,8 +1,13 @@
 import { StageRepository } from "./repository";
 
 export class StageService {
+  private repository = new StageRepository();
+
   async getAll() {
-    const repository = new StageRepository();
-    return repository.findAll();
+    return this.repository.findAll();
+  }
+
+  async getGroupStage() {
+    return this.repository.findGroupStage();
   }
 }
