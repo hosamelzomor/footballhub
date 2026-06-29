@@ -7,26 +7,58 @@ export class DrawService {
   async generate(): Promise<DrawResult> {
     const teams = await this.repository.getTeams();
 
+    const groupStage = await this.repository.getGroupStage();
+
+    if (!groupStage) {
+      throw new Error("Group stage not found.");
+    }
+
     const GROUP_COUNT = Math.ceil(teams.length / 4);
 
-    const groups: DrawGroup[] = Array.from(
-      { length: GROUP_COUNT },
-      (_, index) => ({
-        code: String.fromCharCode(65 + index),
-        name: `Group ${String.fromCharCode(65 + index)}`,
-        sortOrder: index + 1,
+    await this.repository.clearGroups(groupStage.id);
+
+    const groups: DrawGroup[] = [];
+
+    for (let i = 0; i < GROUP_COUNT; i++) {
+      const code = String.fromCharCode(65 + i);
+
+      const group = await this.repository.createGroup({
+        stageId: groupStage.id,
+        code,
+        name: `Group ${code}`,
+        sortOrder: i + 1,
+      });
+
+      groups.push({
+        id: group.id,
+        code: group.code,
+        name: group.name,
+        sortOrder: group.sortOrder,
         teams: [],
-      })
-    );
+      });
+    }
 
     teams.forEach((team, index) => {
-      groups[index % GROUP_COUNT].teams.push({
+      const groupIndex = index % GROUP_COUNT;
+
+      groups[groupIndex].teams.push({
         id: team.id,
         name: team.name,
         shortName: team.shortName ?? null,
         country: team.country ?? null,
       });
     });
+
+    for (const group of groups) {
+      for (let i = 0; i < group.teams.length; i++) {
+        await this.repository.addTeamToGroup({
+          groupId: group.id!,
+          teamId: group.teams[i].id,
+          position: i + 1,
+          pot: 1,
+        });
+      }
+    }
 
     return { groups };
   }
