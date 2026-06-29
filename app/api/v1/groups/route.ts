@@ -1,7 +1,26 @@
 import { NextResponse } from "next/server";
-import { GroupService } from "@/services/group/service";
+import prisma from "@/lib/prisma";
 
 export async function GET() {
-  const service = new GroupService();
-  return NextResponse.json(await service.getAll());
+  const groups = await prisma.group.findMany({
+    orderBy: {
+      sortOrder: "asc",
+    },
+    include: {
+      teams: {
+        orderBy: {
+          position: "asc",
+        },
+        include: {
+          team: true,
+        },
+      },
+      stage: true,
+    },
+  });
+
+  return NextResponse.json({
+    success: true,
+    data: groups,
+  });
 }
