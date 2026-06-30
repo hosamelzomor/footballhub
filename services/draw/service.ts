@@ -1,8 +1,10 @@
 import { DrawRepository } from "./repository";
 import { DrawGroup, DrawResult } from "./types";
+import { MatchService } from "@/services/match/service";
 
 export class DrawService {
   private repository = new DrawRepository();
+  private matchService = new MatchService();
 
   async generate(): Promise<DrawResult> {
     const teams = await this.repository.getTeams();
@@ -57,6 +59,14 @@ export class DrawService {
           position: i + 1,
           pot: 1,
         });
+      }
+
+      if (group.teams.length === 4) {
+        await this.matchService.createGroupMatches(
+          groupStage.id,
+          group.id!,
+          group.teams.map((t) => t.id)
+        );
       }
     }
 

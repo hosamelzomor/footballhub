@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import fs from "fs";
+import path from "path";
 
 const prisma = new PrismaClient();
 
@@ -18,31 +20,17 @@ async function main() {
   });
 
   // Teams
-  await prisma.team.createMany({
-    data: [
-      {
-        name: "Argentina",
-        slug: "argentina",
-        country: "Argentina",
-      },
-      {
-        name: "Brazil",
-        slug: "brazil",
-        country: "Brazil",
-      },
-      {
-        name: "Germany",
-        slug: "germany",
-        country: "Germany",
-      },
-      {
-        name: "Egypt",
-        slug: "egypt",
-        country: "Egypt",
-      },
-    ],
-    skipDuplicates: true,
-  });
+const teams = JSON.parse(
+  fs.readFileSync(
+    path.join(process.cwd(), "data", "teams.json"),
+    "utf8"
+  )
+);
+
+await prisma.team.createMany({
+  data: teams,
+  skipDuplicates: true,
+});
 
 // Season
 const season = await prisma.season.upsert({
@@ -119,3 +107,4 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+

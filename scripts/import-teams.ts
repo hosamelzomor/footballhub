@@ -1,36 +1,21 @@
-﻿import { PrismaClient } from "@prisma/client";
-import fs from "fs/promises";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const raw = await fs.readFile("data/teams.json", "utf8");
-  const teams = JSON.parse(raw);
+  const teams = [
+    { name: "Algeria", shortName: "ALG", slug: "algeria", country: "Algeria" },
+    { name: "Ecuador", shortName: "ECU", slug: "ecuador", country: "Ecuador" }
+  ];
 
-  for (const team of teams) {
-    await prisma.team.upsert({
-      where: {
-        slug: team.slug,
-      },
-      update: {
-        name: team.name,
-        shortName: team.shortName,
-        country: team.country,
-      },
-      create: {
-        name: team.name,
-        shortName: team.shortName,
-        slug: team.slug,
-        country: team.country,
-      },
-    });
-  }
+  await prisma.team.createMany({
+    data: teams,
+    skipDuplicates: true
+  });
 
-  console.log(`Imported ${teams.length} teams`);
+  console.log(`${teams.length} teams imported.`);
 }
 
-main()
-  .catch(console.error)
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().finally(async () => {
+  await prisma.$disconnect();
+});
