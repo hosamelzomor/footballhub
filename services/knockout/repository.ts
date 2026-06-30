@@ -18,17 +18,13 @@ export class KnockoutRepository {
 
   async getStage(type: any) {
     return prisma.stage.findFirst({
-      where: {
-        type,
-      },
+      where: { type },
     });
   }
 
   async clearMatches(stageId: string) {
     return prisma.match.deleteMany({
-      where: {
-        stageId,
-      },
+      where: { stageId },
     });
   }
 
@@ -39,9 +35,7 @@ export class KnockoutRepository {
   }) {
     return prisma.match.create({
       data: {
-        stageId: data.stageId,
-        homeTeamId: data.homeTeamId,
-        awayTeamId: data.awayTeamId,
+        ...data,
         status: "SCHEDULED",
       },
     });
@@ -49,9 +43,7 @@ export class KnockoutRepository {
 
   async getMatches(stageId: string) {
     return prisma.match.findMany({
-      where: {
-        stageId,
-      },
+      where: { stageId },
       include: {
         homeTeam: true,
         awayTeam: true,
@@ -76,5 +68,17 @@ export class KnockoutRepository {
         createdAt: "asc",
       },
     });
+  }
+
+  getWinner(match: any) {
+    return match.homeScore > match.awayScore
+      ? match.homeTeam
+      : match.awayTeam;
+  }
+
+  getLoser(match: any) {
+    return match.homeScore > match.awayScore
+      ? match.awayTeam
+      : match.homeTeam;
   }
 }

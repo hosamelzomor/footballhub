@@ -8,7 +8,7 @@ export class KnockoutService {
   async generateRoundOf32() {
     const standings = await this.repository.getGroupStandings();
 
-    const stage = await this.repository.getRoundOf32Stage();
+    const stage = await this.repository.getStage("ROUND_OF_32");
 
     if (!stage) {
       throw new Error("Round of 32 stage not found.");
