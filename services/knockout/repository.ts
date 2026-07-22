@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { KnockoutMatchWithRelations } from "./knockout.types";
 
 export class KnockoutRepository {
   async getGroupStandings() {
@@ -16,7 +17,7 @@ export class KnockoutRepository {
     });
   }
 
-  async getStage(type: any) {
+  async getStage(type: "ROUND_OF_32" | "ROUND_OF_16" | "QUARTER_FINAL" | "SEMI_FINAL" | "FINAL" | "THIRD_PLACE") {
     return prisma.stage.findFirst({
       where: { type },
     });
@@ -41,7 +42,7 @@ export class KnockoutRepository {
     });
   }
 
-  async getMatches(stageId: string) {
+  async getMatches(stageId: string): Promise<KnockoutMatchWithRelations[]> {
     return prisma.match.findMany({
       where: { stageId },
       include: {
@@ -54,7 +55,7 @@ export class KnockoutRepository {
     });
   }
 
-  async getFinishedMatches(stageId: string) {
+  async getFinishedMatches(stageId: string): Promise<KnockoutMatchWithRelations[]> {
     return prisma.match.findMany({
       where: {
         stageId,
@@ -70,13 +71,19 @@ export class KnockoutRepository {
     });
   }
 
-  getWinner(match: any) {
+  getWinner(match: KnockoutMatchWithRelations) {
+    if (match.homeScore === null || match.awayScore === null) {
+      throw new Error("Match scores are not available");
+    }
     return match.homeScore > match.awayScore
       ? match.homeTeam
       : match.awayTeam;
   }
 
-  getLoser(match: any) {
+  getLoser(match: KnockoutMatchWithRelations) {
+    if (match.homeScore === null || match.awayScore === null) {
+      throw new Error("Match scores are not available");
+    }
     return match.homeScore > match.awayScore
       ? match.awayTeam
       : match.homeTeam;

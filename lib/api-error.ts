@@ -14,6 +14,18 @@ export class AppError extends Error {
   }
 }
 
+export class NotFoundError extends AppError {
+  constructor(message = "Resource not found") {
+    super("NOT_FOUND", message, 404);
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(message = "Validation failed", details?: unknown) {
+    super("VALIDATION_ERROR", message, 400, details);
+  }
+}
+
 export function isAppError(error: unknown): error is AppError {
   return error instanceof AppError;
 }
@@ -24,7 +36,7 @@ export function normalizeError(error: unknown): AppError {
   }
 
   if (error instanceof ZodError) {
-    return new AppError("VALIDATION_ERROR", "Invalid request input.", 400, error.flatten());
+    return new ValidationError("Invalid request input.", error.flatten());
   }
 
   if (error instanceof Error) {

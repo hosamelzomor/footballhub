@@ -1,7 +1,8 @@
 import prisma from "@/lib/prisma";
+import { GroupWithStage, GroupCreateData } from "./group.types";
 
 export class GroupRepository {
-  async findAll() {
+  async findAll(): Promise<GroupWithStage[]> {
     return prisma.group.findMany({
       include: {
         stage: true,
@@ -12,12 +13,7 @@ export class GroupRepository {
     });
   }
 
-  async create(data: {
-    stageId: string;
-    name: string;
-    code: string;
-    sortOrder: number;
-  }) {
+  async create(data: GroupCreateData) {
     return prisma.group.create({
       data,
     });

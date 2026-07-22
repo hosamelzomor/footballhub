@@ -1,3 +1,5 @@
+import { AppError } from "@/lib/api-error";
+
 export interface Fixture {
   homeTeamId: string;
   awayTeamId: string;
@@ -5,8 +7,12 @@ export interface Fixture {
 
 export class ScheduleService {
   generate(teamIds: string[]): Fixture[] {
-    if (teamIds.length !== 4) {
-      throw new Error("Group must contain exactly 4 teams.");
+    if (!teamIds || teamIds.length !== 4) {
+      throw new AppError("VALIDATION_ERROR", "Group must contain exactly 4 teams.", 400);
+    }
+
+    if (teamIds.some(id => !id)) {
+      throw new AppError("VALIDATION_ERROR", "All team IDs must be valid.", 400);
     }
 
     return [

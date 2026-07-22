@@ -1,6 +1,7 @@
 import { DrawRepository } from "./repository";
 import { DrawGroup, DrawResult } from "./types";
 import { MatchService } from "@/services/match/service";
+import { NotFoundError } from "@/lib/api-error";
 
 export class DrawService {
   private repository = new DrawRepository();
@@ -12,7 +13,7 @@ export class DrawService {
     const groupStage = await this.repository.getGroupStage();
 
     if (!groupStage) {
-      throw new Error("Group stage not found.");
+      throw new NotFoundError("Group stage not found.");
     }
 
     const GROUP_COUNT = Math.ceil(teams.length / 4);
@@ -52,9 +53,11 @@ export class DrawService {
     });
 
     for (const group of groups) {
+      if (!group.id) continue;
+
       for (let i = 0; i < group.teams.length; i++) {
         await this.repository.addTeamToGroup({
-          groupId: group.id!,
+          groupId: group.id,
           teamId: group.teams[i].id,
           position: i + 1,
           pot: 1,
@@ -64,7 +67,7 @@ export class DrawService {
       if (group.teams.length === 4) {
         await this.matchService.createGroupMatches(
           groupStage.id,
-          group.id!,
+          group.id,
           group.teams.map((t) => t.id)
         );
       }

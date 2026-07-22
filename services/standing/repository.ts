@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { StandingCreateData } from "./standing.types";
 
 export class StandingRepository {
   async clear(seasonId: string) {
@@ -9,19 +10,7 @@ export class StandingRepository {
     });
   }
 
-  async create(data: {
-    seasonId: string;
-    groupId: string;
-    teamId: string;
-    played: number;
-    won: number;
-    drawn: number;
-    lost: number;
-    goalsFor: number;
-    goalsAgainst: number;
-    goalDifference: number;
-    points: number;
-  }) {
+  async create(data: StandingCreateData) {
     return prisma.standing.create({
       data,
     });

@@ -20,6 +20,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   simulations   Simulation[]
+  overrides     MatchOverride[]
 
   @@map("users")
 }
@@ -209,6 +210,7 @@ model Match {
   homeTeam   Team         @relation("HomeTeam", fields: [homeTeamId], references: [id])
   stage      Stage        @relation(fields: [stageId], references: [id], onDelete: Cascade)
   venue      Venue?       @relation(fields: [venueId], references: [id])
+  overrides  MatchOverride[]
 
   @@index([stageId])
   @@index([groupId])
@@ -258,18 +260,52 @@ model Standing {
 }
 
 model Simulation {
-  id        String   @id @default(cuid())
-  name      String   @default("New Simulation")
-  userId    String
-  seasonId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  season    Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String            @id @default(cuid())
+  name        String            @default("New Simulation")
+  userId      String
+  tournamentId String
+  seasonId    String
+  status      SimulationStatus  @default(ACTIVE)
+  ruleset     Json
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  overrides   MatchOverride[]
+  projection  SimulationProjection?
+  season      Season            @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([seasonId])
   @@map("simulations")
+}
+
+model MatchOverride {
+  id           String     @id @default(cuid())
+  simulationId String
+  matchId      String
+  homeScore    Int
+  awayScore    Int
+  userId       String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  simulation   Simulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+  match        Match      @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([simulationId])
+  @@index([matchId])
+  @@index([userId])
+  @@map("match_overrides")
+}
+
+model SimulationProjection {
+  id            String    @id @default(cuid())
+  simulationId  String    @unique
+  data          Json
+  lastUpdated   DateTime  @default(now())
+  simulation    Simulation @relation(fields: [simulationId], references: [id], onDelete: Cascade)
+
+  @@map("simulation_projections")
 }
 
 model ExternalSyncRun {
@@ -343,4 +379,10 @@ enum PlayerPosition {
   DEFENDER
   MIDFIELDER
   FORWARD
+}
+
+enum SimulationStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
 }

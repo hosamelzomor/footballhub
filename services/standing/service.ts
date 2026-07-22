@@ -1,10 +1,16 @@
 import prisma from "@/lib/prisma";
 import { StandingRepository } from "./repository";
+import { StandingTableRow, TeamPerformance } from "./standing.types";
+import { AppError } from "@/lib/api-error";
 
 export class StandingService {
   private repository = new StandingRepository();
 
-  async generate(stageId: string, seasonId: string) {
+  async generate(stageId: string, seasonId: string): Promise<number> {
+    if (!stageId || !seasonId) {
+      throw new AppError("VALIDATION_ERROR", "Stage ID and season ID are required", 400);
+    }
+
     await this.repository.clear(seasonId);
 
     const matches = await prisma.match.findMany({
@@ -17,18 +23,22 @@ export class StandingService {
       },
     });
 
-    const table = new Map<string, any>();
+    const table = new Map<string, StandingTableRow>();
 
     for (const match of matches) {
-      const teams = [
-        { id: match.homeTeamId, gf: match.homeScore!, ga: match.awayScore! },
-        { id: match.awayTeamId, gf: match.awayScore!, ga: match.homeScore! },
+      if (!match.groupId || match.homeScore === null || match.awayScore === null) {
+        continue;
+      }
+
+      const teams: TeamPerformance[] = [
+        { id: match.homeTeamId, gf: match.homeScore, ga: match.awayScore },
+        { id: match.awayTeamId, gf: match.awayScore, ga: match.homeScore },
       ];
 
       for (const team of teams) {
         if (!table.has(team.id)) {
           table.set(team.id, {
-            groupId: match.groupId!,
+            groupId: match.groupId,
             played: 0,
             won: 0,
             drawn: 0,
@@ -40,7 +50,7 @@ export class StandingService {
           });
         }
 
-        const row = table.get(team.id);
+        const row = table.get(team.id)!;
 
         row.played++;
         row.goalsFor += team.gf;

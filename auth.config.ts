@@ -17,6 +17,12 @@ export const authConfig = {
       }
       return true;
     },
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith("/")) {
+        return `${baseUrl}${url}`;
+      }
+      return baseUrl;
+    },
   },
   trustHost: true,
 } satisfies NextAuthConfig;

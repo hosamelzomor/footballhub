@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import Google from "next-auth/providers/google";
+import GitHub from "next-auth/providers/github";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
@@ -23,6 +24,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }),
         ]
       : []),
+    ...(serverEnv.GITHUB_CLIENT_ID && serverEnv.GITHUB_CLIENT_SECRET
+      ? [
+          GitHub({
+            clientId: serverEnv.GITHUB_CLIENT_ID,
+            clientSecret: serverEnv.GITHUB_CLIENT_SECRET,
+          }),
+        ]
+      : []),
     Credentials({
       name: "Email",
       credentials: {
@@ -37,10 +46,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = credentials.email as string;
         const password = credentials.password as string;
 
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user?.passwordHash) {
-          return null;
-        }
+         const user = await prisma.user.findUnique({
+           where: { email },
+           select: { id: true, email: true, name: true, image: true, passwordHash: true, role: true },
+         });
+         if (!user?.passwordHash) {
+           return null;
+         }
 
         const isValid = await bcrypt.compare(password, user.passwordHash);
         if (!isValid) {
@@ -75,4 +87,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   secret: serverEnv.AUTH_SECRET,
+  trustHost: true,
 });

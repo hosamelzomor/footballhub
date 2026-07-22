@@ -10,6 +10,14 @@ const serverSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   AUTH_URL: optionalUrl,
+  GITHUB_CLIENT_ID: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().optional(),
+  ),
+  GITHUB_CLIENT_SECRET: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().optional(),
+  ),
   GOOGLE_CLIENT_ID: z.preprocess(
     (value) => (value === "" ? undefined : value),
     z.string().optional(),
@@ -60,6 +68,8 @@ const serverInput = {
     process.env.AUTH_SECRET ??
     (skipValidation ? "skip-validation-placeholder-secret-min-32-chars" : undefined),
   AUTH_URL: process.env.AUTH_URL,
+  GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+  GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   EXTERNAL_API_PROVIDER: process.env.EXTERNAL_API_PROVIDER,

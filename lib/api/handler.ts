@@ -7,11 +7,13 @@ export async function apiHandler<T>(action: () => Promise<T>) {
       },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as Error;
+    console.error("Projection API Error:", error);
     return Response.json(
       {
         success: false,
-        message: error?.message ?? "Internal Server Error",
+        message: err?.message ?? "Internal Server Error",
       },
       { status: 500 }
     );

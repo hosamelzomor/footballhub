@@ -1,13 +1,9 @@
 import prisma from "@/lib/prisma";
+import { MatchWithRelations, MatchCreateData } from "./match.types";
+import { NotFoundError } from "@/lib/api-error";
 
 export class MatchRepository {
-  async create(data: {
-    stageId: string;
-    groupId?: string;
-    homeTeamId: string;
-    awayTeamId: string;
-    kickoff?: Date;
-  }) {
+  async create(data: MatchCreateData) {
     return prisma.match.create({
       data: {
         ...data,
@@ -22,24 +18,36 @@ export class MatchRepository {
     });
   }
 
-  async findById(id: string) {
+  async findById(id: string): Promise<MatchWithRelations | null> {
     return prisma.match.findUnique({
       where: { id },
+      include: {
+        homeTeam: true,
+        awayTeam: true,
+      },
     });
   }
 
-  async findByStage(stageId: string) {
+  async findByStage(stageId: string): Promise<MatchWithRelations[]> {
     return prisma.match.findMany({
       where: { stageId },
+      include: {
+        homeTeam: true,
+        awayTeam: true,
+      },
       orderBy: { createdAt: "asc" },
     });
   }
 
-  async findFinishedByStage(stageId: string) {
+  async findFinishedByStage(stageId: string): Promise<MatchWithRelations[]> {
     return prisma.match.findMany({
       where: {
         stageId,
         status: "FINISHED",
+      },
+      include: {
+        homeTeam: true,
+        awayTeam: true,
       },
       orderBy: { createdAt: "asc" },
     });

@@ -4,8 +4,9 @@ import { SimulationService } from "@/services/simulation/service";
 
 export async function POST(request: NextRequest) {
   const service = new SimulationService();
+  const { userId, tournamentId, seasonId, name } = await request.json();
 
   return apiHandler(async () => {
-    return await service.start();
+    return await service.createSimulation(userId, tournamentId, seasonId, name);
   });
 }

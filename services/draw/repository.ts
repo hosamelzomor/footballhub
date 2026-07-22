@@ -1,8 +1,8 @@
 import prisma from "@/lib/prisma";
+import { Team } from "@prisma/client";
 
 export class DrawRepository {
-
-  async getTeams() {
+  async getTeams(): Promise<Team[]> {
     return prisma.team.findMany({
       orderBy: {
         name: "asc",
